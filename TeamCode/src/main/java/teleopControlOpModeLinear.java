@@ -4,8 +4,11 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
+import gay.zharel.fateweaver.telemetry.Fate;
+import gay.zharel.fateweaver.telemetry.FateTable;
 
 
 @TeleOp(name="TeleOp Linear OpMode", group="Linear OpMode")
@@ -13,6 +16,9 @@ public class teleopControlOpModeLinear extends LinearOpMode {
 
     // ElapsedTime tracks how long the OpMode has been running.
     private ElapsedTime runtime = new ElapsedTime();
+
+    private final FateTable motors = Fate.table("Motors");
+    private final FateTable servos = Fate.table("Servos");
 
     private DcMotor leftFrontDrive  = null;
     private DcMotor leftBackDrive   = null;
@@ -22,6 +28,8 @@ public class teleopControlOpModeLinear extends LinearOpMode {
     private DcMotor intake    = null;
     private DcMotor catapult1 = null;
     private DcMotor catapult2 = null;
+
+    private VoltageSensor battery = null;
 
 // ============================================================
 // SERVO HARDWARE DECLARATIONS
@@ -97,6 +105,7 @@ public class teleopControlOpModeLinear extends LinearOpMode {
         intake    = hardwareMap.get(DcMotor.class, "intake");
         catapult1 = hardwareMap.get(DcMotor.class, "catapult1");
         catapult2 = hardwareMap.get(DcMotor.class, "catapult2");
+        battery = hardwareMap.voltageSensor.iterator().next();
 
         // Reverse right-side motors to account for mirrored drivetrain mounting.
         // If driving behaves backward, verify motor wiring and these direction settings.
@@ -310,6 +319,18 @@ public class teleopControlOpModeLinear extends LinearOpMode {
                 telemetry.addData("Left Servo Position",  leftFlowerRamp.getPosition());
             }
             telemetry.update();
+
+            // fate logging
+            motors.log("LeftFront/Power", leftFrontDrive.getPower());
+            motors.log("RightFront/Power", rightFrontDrive.getPower());
+            motors.log("LeftBack/Power", leftBackDrive.getPower());
+            motors.log("RightBack/Power", rightBackDrive.getPower());
+            motors.log("Intake", intake.getPower());
+            motors.log("Catapult1", catapult1.getPower());
+            motors.log("Catapult2", catapult2.getPower());
+            servos.log("Right/Position", rightFlowerRamp.getPosition());
+            servos.log("Left/Position", leftFlowerRamp.getPosition());
+            Fate.log("Battery/Voltage", battery.getVoltage());
         }
     }
 }
